@@ -266,3 +266,16 @@ _Scope note (added 2026-08-10): the advanced-location subsystem was built during
 _Closed 2026-08-12. Every automated gate passed on the branch, again on `main` post-merge, and on CI. The alert feature was verified end to end against a live Environment Canada warning, and the manual visual sweep — the milestone's real risk, since the Tailwind removal touched every surface and no automated test asserts a visual property — was signed off the same day. A few non-blocking checks remain listed in [`review-findings.md`](./review-findings.md)._
 
 _Post-merge, CI caught two M3 window-mode E2E failures that pass on the development machine: `dragWindowToMiddle` used a hard-coded −1100 px drag that clamps to the left edge on a narrower display. Display-dependent since M3, surfaced only once M11's CI ran the specs somewhere other than this desk — which is the point of having it. Fixed in `1b7ca0c`._
+
+## M12 — Timestral hourly temperature
+
+**Status:** Merged 2026-12-08; on a 3-day live check until 2026-12-11.
+
+**Scope.** The Today slide's hourly temperature for the next 72 h comes from the local Timestral service (`tyyz serve`,
+Toronto Pearson only) when it's running, and from Open-Meteo otherwise. Everything else stays Open-Meteo. The title reads
+"Today · Timestral" while it's in use. The evidence (a month of live logs: 0.96 vs 1.39 °C MAE at 1–24 h) and the rules
+are in [`plan/data-sources.md` § Timestral temperature](./plan/data-sources.md#timestral-temperature-local-optional).
+
+**Definition of done.** Lint + typecheck + Vitest green locally and on CI; a live run against the real service and
+Open-Meteo replaced exactly 72 hours and handed over to Open-Meteo after; the owner's 3-day check passes (title shows
+"Today · Timestral" with the service up, plain "Today" and no sad cloud with it stopped).

@@ -38,7 +38,10 @@ Note that event *day* assignment (today vs. calendar-tomorrow, and the Tomorrow 
 
 ## Slide 1 — Today (hourly)
 
-- **Title:** "Today", centered along the top edge of the slide. Stays visible during the loading skeleton.
+- **Title:** "Today", centered along the top edge of the slide. Stays visible during the loading skeleton. Reads
+  **"Today · Timestral"** when any visible hour's temperature came from the local Timestral service (see
+  [data-sources.md § Timestral temperature](./data-sources.md#timestral-temperature-local-optional)); each cell
+  carries `data-temp-source` (`timestral` | `open-meteo`).
 - **Each hour shows:** time (in user's 12 h / 24 h format) · condition icon (day/night variant) · temperature · precipitation %.
 - **Range:** rolling next 24 hours, **starting at the next full hour** from now.
 - **Layout:** horizontal scroll inside the slide; the cells are vertically centered in the visible area between the title and the bottom nav bar. **Visible cell count is responsive** — chosen so each cell stays roughly **48 px wide**: 5 cells at the default ~240 px window, more on wider windows, fewer on narrower (clamped to 3–8). **Snap-to-cell** — each scroll step advances by **one hour**, so the seen items shift one column rather than the whole page sliding off.

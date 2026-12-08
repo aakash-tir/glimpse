@@ -181,6 +181,19 @@ For each milestone below, every bullet is a test (or small group of related test
 - **Integration:** no usable location for a tick → alerts cleared rather than left stale.
 - **Unit:** `GestureController` — the drag/resize state machine extracted from `main/index.ts`, covering the logic previously reachable only through Playwright.
 
+## M12 — Timestral hourly temperature
+
+- **Unit:** `parseTimestral` — times to UTC ms, nulls kept; rejects wrong target/unit, bad `issued_at`, missing or
+  empty or unequal lists, unparseable times, string or non-finite values.
+- **Unit:** `localHourKey` labels a UTC instant in the forecast zone, across DST.
+- **Unit:** `overlayTimestral` replaces only hours in (now, now + 72 h], tags them, keeps Open-Meteo where Timestral is
+  null, leaves current/daily/conditions/precip untouched, doesn't mutate its input, returns the input when nothing
+  matches, and matches on the forecast zone rather than UTC.
+- **Unit:** `fetchTimestral` URL (local host, `target=temperature`, coords); success parses; 400, 503, connection
+  refused, timeout and an off-contract payload all resolve to `null`, never a rejection.
+- **Component:** the Today title reads "Today" with Open-Meteo hours and "Today · Timestral" when any visible hour came
+  from Timestral; `data-temp-source` per cell.
+
 ## Coverage targets
 
 Not a hard gate per milestone, but at the end of M10 aim for:

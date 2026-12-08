@@ -25,6 +25,11 @@ export type ForecastHour = {
   weatherCode: number;
   condition: Condition;
   precipitationProbability: number;
+  /**
+   * Set when `temperature` came from the local Timestral service instead
+   * of Open-Meteo (see shared/timestral.ts). Absent = Open-Meteo.
+   */
+  temperatureSource?: 'timestral';
 };
 
 export type ForecastDay = {

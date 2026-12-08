@@ -102,6 +102,25 @@ describe('TodaySlide — title', () => {
     render(<TodaySlide forecast={buildForecast()} timeFormat="24h" />);
     const title = screen.getByTestId('slide-title');
     expect(title).toHaveTextContent('Today');
+    expect(title).not.toHaveTextContent('Timestral');
+    for (const cell of screen.getAllByTestId('hourly-cell')) {
+      expect(cell.getAttribute('data-temp-source')).toBe('open-meteo');
+    }
+  });
+
+  it('says "Today · Timestral" when Timestral supplied visible temperatures', () => {
+    const forecast = buildForecast();
+    forecast.hourly = forecast.hourly.map((h, i) =>
+      i >= 9 && i < 20 ? { ...h, temperatureSource: 'timestral' as const } : h,
+    );
+    render(<TodaySlide forecast={forecast} timeFormat="24h" />);
+    expect(screen.getByTestId('slide-title')).toHaveTextContent(
+      'Today · Timestral',
+    );
+    const sources = screen
+      .getAllByTestId('hourly-cell')
+      .map((c) => c.getAttribute('data-temp-source'));
+    expect(sources.filter((s) => s === 'timestral')).toHaveLength(11);
   });
 });
 
