@@ -25,7 +25,7 @@ Quick weather glance from anywhere on the desktop, without dedicating taskbar re
 ## Hard constraints
 
 - Personal use → no telemetry, no analytics, no auto-update infrastructure, no code signing.
-- Single Electron binary, single settings file (`%APPDATA%/Glimpse/settings.json`), no backend, no caching layer.
+- Single Electron binary, single settings file (`%APPDATA%/Glimpse/settings.json`), no backend, no caching layer. (One opt-in exception: the optional local Timestral service, see `plan/data-sources.md`.)
 - Windows 11 only.
 - Public source, not a public product → the repo is open for cloning and building, but there is no binary distribution, support commitment, or release channel.
 

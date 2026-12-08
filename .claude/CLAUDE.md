@@ -34,7 +34,7 @@
 ## Hard project rules
 
 - **Personal-use software.** No telemetry, no analytics, no public-distribution polish, no code signing.
-- **Don't over-complicate.** Single Electron binary, single settings file, no backend, no caching layer.
+- **Don't over-complicate.** Single Electron binary, single settings file, no backend, no caching layer. (One opt-in exception: the optional local Timestral service, see `plan/data-sources.md`.)
 - **Target platform: Windows 11 only.** Cross-platform is not a goal.
 - **`plan/` is the source of truth.** When implementation diverges from a plan file, update the plan first, then write the code.
 - **Open questions live in `open-questions.md` only.** Do not sprinkle TBD / TODO comments into `plan/` files.

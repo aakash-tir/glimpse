@@ -9,6 +9,7 @@ All four data sources are free and require no API key.
 | Moon phase | Local astronomical calculation (SunCalc) | n/a |
 | Eclipses | Static bundled JSON at `src/data/eclipses.json` (sourced from NASA catalog) | n/a |
 | Meteor showers | Static bundled JSON of annual peak dates (sourced from IMO calendar) | n/a |
+| Hourly temperature, next 72 h, Toronto Pearson only (optional) | **Local `tyyz serve`** (Timestral) on `127.0.0.1:8765` | None |
 
 ## Location
 
@@ -86,6 +87,31 @@ Expiry is deliberately **not** part of the key. It was originally, on the assump
 **Failure handling:** identical to NOAA. A failed alerts fetch silently hides the alert slides for the session and leaves every other data source untouched. Alerts are never allowed to put the icon into its error state — a warning feed being down is not a weather-fetch failure.
 
 **Strictly passive.** Alerts are surfaced as slides only. No notification, no toast, no sound, no window-raise, no stealing focus — see [`slides.md` § Severe weather](./slides.md#severe-weather-alerts) for the ordering rule that gives a warning prominence without interrupting.
+
+## Timestral temperature (local, optional)
+
+The hourly temperature for the next **72 h** comes from Mistral's Timestral model when the user's local `tyyz serve`
+(repo `aakash-tir/timestral-yyz`) is running; everything else (conditions, rain chance, current conditions, daily
+highs/lows, hours past 72 h) stays Open-Meteo. Implemented in `src/main/data/timestral.ts` (client) and
+`src/shared/timestral.ts` (pure overlay), wired around `fetchForecast` in `src/main/index.ts`.
+
+- **Why:** a month of live logs at Pearson (2026-11-07 → 12-08, 31 days, scored against ECCC obs) gave hourly
+  temperature MAE of **0.96 °C** for Timestral vs **1.39 °C** for Open-Meteo at 1–24 h, 1.15 vs 1.48 at 25–72 h, and a
+  tie (1.95 vs 1.90) at 73–168 h. Hence 72 h. When the two disagreed by more than 3 °C, Timestral was off by 1.35 °C and
+  Open-Meteo by 3.10 °C, so there is deliberately **no** "switch back when they disagree" rule: it made the forecast
+  worse at every threshold tried. Wind isn't shown hourly, so it isn't overlaid.
+- **Request:** `GET http://127.0.0.1:8765/forecast?target=temperature&lat=<lat>&lon=<lon>` → `{issued_at, target, unit,
+  times[] (UTC ISO), median[] (°C | null), …}`. Fetched in parallel with Open-Meteo on every refresh.
+- **Matching:** each UTC time is labelled in `Forecast.timezone` (`Intl`) and replaces the Open-Meteo hour with the same
+  local label, only for instants in (now, now + 72 h]. Nulls keep Open-Meteo. Replaced hours carry
+  `temperatureSource: 'timestral'`.
+- **Timeout:** 60 s (not the shared 10 s): the first request after each 00 UTC issue takes ~40 s while tyyz fetches
+  and runs the model; later ones take < 1 s.
+- **Failure handling:** connection refused (service not running), timeout, 400 (more than 25 km from Pearson), 5xx or
+  an off-contract payload all mean "no overlay": the Open-Meteo hours are shown unchanged. It never sets the icon's
+  error state: `fetchTimestral` never rejects.
+- **"No backend" exception:** this is a local process the user runs separately (a Windows logon task set up in the
+  tyyz repo); Glimpse ships no server and works exactly as before without it. Approved by the owner 2026-12-08.
 
 ## Refresh policy
 
