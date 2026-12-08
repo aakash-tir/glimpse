@@ -97,10 +97,13 @@ export function TodaySlide({
   // visible viewport, so a wheel scroll advances one column at a time
   // (plan/slides.md: snap-to-cell, not snap-to-page).
   const cellFlexBasis = `calc(100% / ${visiblePerPage})`;
+  // Say where the temperatures came from whenever the local Timestral
+  // service supplied any of them (shared/timestral.ts).
+  const fromTimestral = hours.some((h) => h.temperatureSource === 'timestral');
 
   return (
     <SlideShell
-      title="Today"
+      title={fromTimestral ? 'Today · Timestral' : 'Today'}
       testId="slide-today-shell"
       bottomReservedPx={BOTTOM_NAV_RESERVE_PX}
     >
@@ -120,6 +123,7 @@ export function TodaySlide({
               data-hour-time={hour.time}
               data-is-day={isDay ? 'on' : 'off'}
               data-glyph={glyph}
+              data-temp-source={hour.temperatureSource ?? 'open-meteo'}
               style={{
                 flex: `0 0 ${cellFlexBasis}`,
                 scrollSnapAlign: 'start',

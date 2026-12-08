@@ -14,6 +14,8 @@ import { geocodeByName, type GeocodingMatch } from './data/geocoding';
 import { fetchForecast } from './data/open-meteo';
 import { fetchKp } from './data/noaa-swpc';
 import { fetchAlerts } from './data/msc-alerts';
+import { fetchTimestral } from './data/timestral';
+import { overlayTimestral } from '../shared/timestral';
 import { DataStore } from './data/store';
 import { TickScheduler } from '../shared/scheduler';
 import type { DataSnapshot } from '../shared/data-snapshot';
@@ -89,7 +91,19 @@ const dataStore = new DataStore({
       saveSettings({ cachedLocation: result });
     },
   }),
-  fetchForecast,
+  // Open-Meteo, with the next 72 h of hourly temperature swapped for the
+  // local Timestral service's when it's running (shared/timestral.ts).
+  // Both requests run in parallel; fetchTimestral never rejects, so a
+  // stopped service just leaves the Open-Meteo hours in place.
+  fetchForecast: async (coords) => {
+    const [forecast, timestral] = await Promise.all([
+      fetchForecast(coords),
+      fetchTimestral(coords),
+    ]);
+    return timestral === null
+      ? forecast
+      : overlayTimestral(forecast, timestral, Date.now());
+  },
   fetchKp,
   fetchAlerts,
   // The resolver picks final coords from (override → browser → IP).
